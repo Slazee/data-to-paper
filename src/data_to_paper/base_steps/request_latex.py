@@ -85,6 +85,32 @@ class LatexReviewBackgroundProductsConverser(ReviewBackgroundProductsConverser):
         Remember, your response should be formatted as {your_response_should_be_formatted_as}
         """
     )
+
+    section_review_specific_instructions: str = ''
+
+    sentence_to_add_at_the_end_of_reviewer_response: str = dedent_triple_quote_str("""\n\n
+        Please correct your response according to any points in my feedback that you find relevant and applicable.
+        Send back a complete rewrite of the {pretty_section_names}.
+        Make sure to send the full corrected {pretty_section_names}, not just the parts that were revised.
+        """)
+
+    sentence_to_add_at_the_end_of_performer_response: str = dedent_triple_quote_str("""
+        Please provide a bullet-point list of constructive feedback on the above {pretty_section_names} \t
+        for my paper. Do not provide positive feedback, only provide actionable instructions for improvements in \t
+        bullet points.
+        In particular, make sure that the section is correctly grounded in the information provided above.
+        If you find any inconsistencies or discrepancies, please mention them explicitly in your feedback.
+        {section_review_specific_instructions}
+
+        You should only provide feedback on the {pretty_section_names}. Do not provide feedback on other sections \t
+        or other parts of the paper, like LaTex Tables or Python code, provided above.
+
+        If you don't see any flaws, respond solely with "{termination_phrase}".
+
+        IMPORTANT: You should EITHER provide bullet-point feedback, or respond solely with "{termination_phrase}"; \t
+        If you chose to provide bullet-point feedback then DO NOT include "{termination_phrase}".
+        """)
+
     rewind_after_getting_a_valid_response: Optional[Rewind] = Rewind.AS_FRESH
 
     un_allowed_commands: Tuple[str, ...] = (r"\cite", r"\verb", r"\begin{figure}")

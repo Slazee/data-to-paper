@@ -1,4 +1,3 @@
-import time
 from typing import List, Mapping, Any
 
 import requests
@@ -6,7 +5,7 @@ from unidecode import unidecode
 
 from data_to_paper.utils.nice_list import NiceList
 
-from .base_server import ParameterizedQueryServerCaller
+from .base_server import ParameterizedQueryServerCaller, make_request_with_retry
 from .custom_types import Citation
 from .types import ServerErrorException
 
@@ -386,21 +385,10 @@ class CrossrefServerCaller(ParameterizedQueryServerCaller):
             "editor,ISBN",
         }
         print_and_log_red(f'QUERYING Crossref FOR: "{query}"', should_log=False)
-        for attempt in range(3):
-            response = requests.get(CROSSREF_URL, headers=HEADERS, params=params)
-            if response.status_code not in (504, 429):
-                break
-            wait_time = 2**attempt  # Exponential backoff
-            print_and_log_red(
-                f"ERROR: Server timed out or too many requests. "
-                f"We wait for {wait_time} sec and try again.",
-                should_log=False,
-            )
-            time.sleep(wait_time)
-        else:
-            raise ServerErrorException(
-                server=cls.name, response=response
-            )  # if we failed all attempts
+        response = make_request_with_retry(
+            lambda: requests.get(CROSSREF_URL, headers=HEADERS, params=params),
+            server_name=cls.name,
+        )
 
         if response.status_code != 200:  # 200 is the success code
             raise ServerErrorException(server=cls.name, response=response)

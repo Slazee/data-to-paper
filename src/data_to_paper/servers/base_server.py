@@ -4,19 +4,65 @@ import pickle
 import time
 from abc import ABC
 from pathlib import Path
-from typing import Union, Optional
+from typing import Union, Optional, Callable, Tuple
+
+from requests import Response
 
 from data_to_paper.env import CHOSEN_APP, DELAY_SERVER_CACHE_RETRIEVAL
+from data_to_paper.utils.print_to_file import print_and_log_red
 from .json_dump import dump_to_json, load_from_json
 from .serialize_exceptions import (
     serialize_exception,
     is_exception,
     de_serialize_exception,
 )
+from .types import ServerErrorException
 
 
 class NoMoreResponsesToMockError(Exception):
     pass
+
+
+def make_request_with_retry(request_method: Callable[[], Response], server_name: str,
+                            max_attempts: int = 3, retry_statuses: Tuple[int, ...] = (504, 429)) -> Response:
+    """
+    Execute an HTTP request, retrying on the specified status codes with exponential backoff.
+
+    Parameters
+    ----------
+    request_method: Callable returning a requests.Response
+        A no-argument callable that performs the HTTP request (e.g., `lambda: requests.get(url)`).
+    server_name: str
+        Server name used in the error message.
+    max_attempts: int
+        Maximum number of attempts.
+    retry_statuses: Tuple[int, ...]
+        HTTP status codes that trigger a retry.
+
+    Returns
+    -------
+    Response
+        The final response object.
+
+    Raises
+    ------
+    ServerErrorException
+        If all retries are exhausted.
+    """
+    for attempt in range(max_attempts):
+        response = request_method()
+        if response.status_code not in retry_statuses:
+            break
+        wait_time = 2 ** attempt  # Exponential backoff
+        print_and_log_red(
+            f"ERROR: Server timed out or too many requests. "
+            f"We wait for {wait_time} sec and try again.",
+            should_log=False,
+        )
+        time.sleep(wait_time)
+    else:
+        raise ServerErrorException(server=server_name, response=response)
+    return response
 
 
 def recursively_convert_lists_and_dicts_to_tuples(obj):

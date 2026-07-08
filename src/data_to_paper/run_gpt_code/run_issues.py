@@ -111,6 +111,22 @@ class RunIssue(FailedRunningCode):
         return hash((self.code_problem, self.category, self.item, self.issue, self.instructions, self.end_with))
 
 
+def raise_or_record_fit_result(obj, result, original_func_name: str, category: str,
+                               code_problem: CodeProblem = CodeProblem.RuntimeError):
+    """
+    Check if a `fit`-like function was already called on `obj` with the same result instance.
+    If so, raise a RunIssue. Otherwise, record the result on the object.
+    """
+    if hasattr(obj, '_prior_fit_results') and obj._prior_fit_results is result:
+        raise RunIssue.from_current_tb(
+            category=category,
+            issue=f"The `{original_func_name}` function was already called on this object. ",
+            instructions=f"Multiple calls should be avoided as the same result instance is returned again.",
+            code_problem=code_problem,
+        )
+    obj._prior_fit_results = result
+
+
 class RunIssues(List[RunIssue]):
 
     def append_if_does_not_exist(self, issue: RunIssue):

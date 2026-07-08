@@ -71,7 +71,6 @@ class SectionWriterReviewBackgroundProductsConverser(ShowCitationProducts,
     assistant_agent: ScientificAgent = ScientificAgent.Performer
     user_agent: ScientificAgent = ScientificAgent.Writer
     section_specific_instructions: str = ''
-    section_review_specific_instructions: str = ''
     journal_name: str = 'Nature Communications'
 
     latex_instructions: str = dedent_triple_quote_str("""
@@ -114,29 +113,6 @@ class SectionWriterReviewBackgroundProductsConverser(ShowCitationProducts,
         If you feel that the paper section does not need further improvements, you should reply only with:
         "{termination_phrase}".
     """)
-
-    sentence_to_add_at_the_end_of_reviewer_response: str = dedent_triple_quote_str("""\n\n
-        Please correct your response according to any points in my feedback that you find relevant and applicable.
-        Send back a complete rewrite of the {pretty_section_names}.
-        Make sure to send the full corrected {pretty_section_names}, not just the parts that were revised.
-    """)
-
-    sentence_to_add_at_the_end_of_performer_response: str = dedent_triple_quote_str("""
-        Please provide a bullet-point list of constructive feedback on the above {pretty_section_names} \t
-        for my paper. Do not provide positive feedback, only provide actionable instructions for improvements in \t
-        bullet points. 
-        In particular, make sure that the section is correctly grounded in the information provided above.
-        If you find any inconsistencies or discrepancies, please mention them explicitly in your feedback.
-        {section_review_specific_instructions}
-
-        You should only provide feedback on the {pretty_section_names}. Do not provide feedback on other sections \t
-        or other parts of the paper, like LaTex Tables or Python code, provided above.
-
-        If you don't see any flaws, respond solely with "{termination_phrase}".
-
-        IMPORTANT: You should EITHER provide bullet-point feedback, or respond solely with "{termination_phrase}"; \t
-        If you chose to provide bullet-point feedback then DO NOT include "{termination_phrase}".
-        """)
 
     forbidden_phrases: Tuple[Tuple[str, bool], ...] = (
         # (phrase, match_case)

@@ -1,5 +1,3 @@
-import time
-
 import numpy as np
 import requests
 import re
@@ -14,7 +12,7 @@ from data_to_paper.latex.clean_latex import replace_special_latex_chars
 from data_to_paper.utils.print_to_file import print_and_log_red
 from data_to_paper.utils.nice_list import NiceList
 
-from .base_server import ParameterizedQueryServerCaller
+from .base_server import ParameterizedQueryServerCaller, make_request_with_retry
 from .custom_types import Citation
 from .types import (
     ServerErrorException,
@@ -193,23 +191,10 @@ class SemanticScholarPaperServerCaller(ParameterizedQueryServerCaller):
                 if SEMANTIC_SCHOLAR_API_KEY.key
                 else {}
             )
-            for attempt in range(3):
-                response = requests.get(
-                    PAPER_SEARCH_URL, headers=headers, params=params
-                )
-                if response.status_code not in (504, 429):
-                    break
-                wait_time = 2**attempt  # Exponential backoff
-                print_and_log_red(
-                    f"ERROR: Server timed out or too many requests. "
-                    f"We wait for {wait_time} sec and try again.",
-                    should_log=False,
-                )
-                time.sleep(wait_time)
-            else:
-                raise ServerErrorException(
-                    server=cls.name, response=response
-                )  # if we failed all attempts
+            response = make_request_with_retry(
+                lambda: requests.get(PAPER_SEARCH_URL, headers=headers, params=params),
+                server_name=cls.name,
+            )
 
             if response.status_code != 200:  # 200 is the success code
                 if response.reason == "Forbidden":

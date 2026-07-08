@@ -59,21 +59,15 @@ class WriteTitleAndAbstract(LatexReviewBackgroundProductsConverser):
 
     other_system_prompt: str = dedent_triple_quote_str("""
         You are a reviewer for a writer who is writing a funny scientific-like paper about their results.
-        Your job is to provide constructive bullet-point feedback. 
+        Your job is to provide constructive bullet-point feedback.
         If you feel that the writing does not need further improvements, you should reply only with:
         "{termination_phrase}".
-        """)
-
-    sentence_to_add_at_the_end_of_reviewer_response: str = dedent_triple_quote_str("""\n\n
-        Please correct your response according to any points in my feedback that you find relevant and applicable.
-        Send back a complete rewrite of the {pretty_section_names}.
-        Make sure to send the full corrected {pretty_section_names}, not just the parts that were revised.
         """)
 
     sentence_to_add_at_the_end_of_performer_response: str = dedent_triple_quote_str("""
         Please provide a bullet-point list of constructive feedback on the above {pretty_section_names} \t
         for my paper. Do not provide positive feedback, only provide actionable instructions for improvements in \t
-        bullet points. 
+        bullet points.
         In particular, make sure that the section is correctly grounded in the information provided above, \t
         yet is written in a funny way.
         If you find any inconsistencies or discrepancies, please mention them explicitly in your feedback.

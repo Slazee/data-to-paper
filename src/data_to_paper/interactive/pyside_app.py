@@ -351,7 +351,7 @@ class EditableTextPanel(Panel):
 
 
 class HtmlPopup(QDialog):
-    def __init__(self, title: str, html_content, parent=None):
+    def __init__(self, title: str, html_content, parent=None, width: int = 800, height: int = 600):
         super(HtmlPopup, self).__init__(parent, Qt.WindowType.WindowCloseButtonHint)
         self.setWindowTitle(title)
 
@@ -374,7 +374,7 @@ class HtmlPopup(QDialog):
 
         self.setLayout(layout)
         self.setStyleSheet(HTMLPOPUP_STYLE)
-        self.resize(800, 600)
+        self.resize(width, height)
 
 
 def create_tabs(names_to_panels: Dict[str, Panel]):
@@ -384,29 +384,9 @@ def create_tabs(names_to_panels: Dict[str, Panel]):
     return tabs
 
 
-class APIUsageCostDialog(QDialog):
+class APIUsageCostDialog(HtmlPopup):
     def __init__(self, html_content, parent=None):
-        super(APIUsageCostDialog, self).__init__(parent, Qt.WindowType.WindowCloseButtonHint)
-        self.setWindowTitle("API Usage Cost")
-
-        # Layout to organize widgets
-        layout = QVBoxLayout()
-
-        # QLabel to display HTML content
-        label = QTextEdit()
-        label.setReadOnly(True)
-        label.setHtml(f'<style>{CSS}</style>{html_content}')
-
-        layout.addWidget(label)
-
-        # QPushButton to close the dialog
-        self.close_button = QPushButton("Close")
-        self.close_button.clicked.connect(self.close)
-        layout.addWidget(self.close_button)
-
-        self.setLayout(layout)
-        self.setStyleSheet(HTMLPOPUP_STYLE)
-        self.resize(400, 300)
+        super().__init__("API Usage Cost", html_content, parent=parent, width=400, height=300)
 
 
 class PysideApp(QMainWindow, BaseApp):
