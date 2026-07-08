@@ -57,7 +57,7 @@ def __getitem__(self, key, original_method=None, on_change=None):
     try:
         return original_method(self, key)
     except KeyError as e:
-        raise DataframeKeyError(original_error=e, key=key, available_keys=list(self.columns))
+        raise DataframeKeyError(original_error=e, key=key, available_keys=list(self.columns)) from e
 
 
 def __LocationIndexer__get_item__(self, key, *args, original_method=None, on_change=None, **kwargs):
@@ -66,7 +66,7 @@ def __LocationIndexer__get_item__(self, key, *args, original_method=None, on_cha
     except KeyError as e:
         raise DataFrameLocKeyError(original_error=e, key=key,
                                    available_column_keys=list(self.obj.columns),
-                                   available_row_keys=list(self.obj.index))
+                                   available_row_keys=list(self.obj.index)) from e
 
 
 def __setitem__(self, key, value, original_method=None, on_change=None):

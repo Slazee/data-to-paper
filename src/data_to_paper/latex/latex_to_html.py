@@ -19,8 +19,11 @@ def check_pandoc_is_installed():
 def raise_if_pandoc_is_not_installed():
     try:
         subprocess.run(['pandoc', '--version'], **get_subprocess_kwargs(capture=False))
-    except FileNotFoundError:
-        raise MissingInstallationError(package_name="Pandoc", instructions="See: https://pandoc.org/installing.html")
+    except FileNotFoundError as e:
+        raise MissingInstallationError(
+            package_name="Pandoc",
+            instructions="See: https://pandoc.org/installing.html"
+        ) from e
 
 
 def convert_latex_to_html(latex: str) -> str:

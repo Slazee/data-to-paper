@@ -1105,7 +1105,7 @@ class TableSecondContentChecker(SecondContentChecker):
                 continue
             try:
                 data_unique = data.unique()
-            except Exception:  # noqa
+            except (TypeError, ValueError):
                 data_unique = None
             if data_unique is not None and len(data_unique) == 1 and len(data) > 5:
                 data0 = data.iloc[0]

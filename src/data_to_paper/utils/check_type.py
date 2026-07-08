@@ -68,13 +68,14 @@ def check_of_any_of_types(element: Any, types_: Iterable[type], descriptions: Tu
     """
     Check if the element is of any of the types.
     """
+    last_error = None
     for type_ in types_:
         try:
             validate_value_type(element, type_, descriptions)
             return
-        except WrongTypeException:
-            pass
-    raise WrongTypeException(descriptions=descriptions, must_be=types_, found=type(element))
+        except WrongTypeException as e:
+            last_error = e
+    raise WrongTypeException(descriptions=descriptions, must_be=types_, found=type(element)) from last_error
 
 
 def validate_value_type(value: Any, type_: type, descriptions: Tuple[str, ...] = ()):

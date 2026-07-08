@@ -10,8 +10,8 @@ def _assert_known_mis_imports():
     for name, module in KNOWN_MIS_IMPORTS.items():
         try:
             importlib.import_module(module, name)
-        except ImportError:
-            raise ImportError(f"Wrong imports in KNOWN_MIS_IMPORTS.\nFailed importing {name} from {module}")
+        except ImportError as e:
+            raise ImportError(f"Wrong imports in KNOWN_MIS_IMPORTS.\nFailed importing {name} from {module}") from e
 
 
 _assert_known_mis_imports()

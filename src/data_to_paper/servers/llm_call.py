@@ -96,7 +96,7 @@ class LLMServerCaller(OrderedKeyToListServerCaller):
     @staticmethod
     def _check_after_spending_money(content: str, messages: List[Message], model_engine: ModelEngine):
         tokens_in, tokens_out, cost = LLMServerCaller._get_cost_of_api_call(content, messages, model_engine)
-        print_and_log_red(f'Total: {tokens_in} prompt tokens, {tokens_out} returned tokens, cost: ${cost :.2f}.',
+        print_and_log_red(f'Total: {tokens_in} prompt tokens, {tokens_out} returned tokens, cost: ${cost:.2f}.',
                           should_log=False)
 
     def _log_api_usage_cost(self, content, messages: List[Message], model_engine: ModelEngine):
@@ -143,9 +143,13 @@ class LLMServerCaller(OrderedKeyToListServerCaller):
                 )
                 break
             except openai.error.InvalidRequestError as e:
-                raise ServerErrorException(server=model_engine.server_name, response=e)
+                raise ServerErrorException(server=model_engine.server_name, response=e) from e
             except (openai.error.AuthenticationError, openai.error.PermissionError) as e:
-                raise InvalidAPIKeyError(server=model_engine.server_name, response=e, api_key=model_engine.api_key)
+                raise InvalidAPIKeyError(
+                    server=model_engine.server_name,
+                    response=e,
+                    api_key=model_engine.api_key,
+                ) from e
             except (openai.error.OpenAIError, TimeoutError) as e:
                 sleep_time = 1.0 * 2 ** attempt
                 print_and_log_red(f'Unexpected OPENAI error:\n{type(e)}\n{e}\n'

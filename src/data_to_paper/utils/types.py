@@ -19,8 +19,8 @@ class IndexOrderedEnum(Enum):
         """
         try:
             return list(self.__class__)[(self.get_index() + 1)]
-        except IndexError:
-            raise ValueError(f"No next value after {self}")
+        except IndexError as e:
+            raise ValueError(f"No next value after {self}") from e
 
     @classmethod
     def get_first(cls):

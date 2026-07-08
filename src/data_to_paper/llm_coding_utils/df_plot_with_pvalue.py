@@ -212,7 +212,7 @@ def df_plot_with_pvalue(df: DataFrame, x: Optional[DfColumnTyping] = None, y: Co
             msg = f'Error calling df.plot(x={describe_value(x)}, y={describe_value(y)}, kind={describe_value(kind)}, ' \
                   f'xerr={describe_value(xerr)}, yerr={describe_value(yerr)}, **{describe_value(kwargs)}):\n' \
                   f'Got the following exception:\n{e}'
-            raise ValueError(msg)
+            raise ValueError(msg) from e
         coords = get_xy_coordinates_of_df_plot(df, x=x, y=y, kind=kind)
         replace_singleton_legend_with_axis_label(ax, kind)
 
