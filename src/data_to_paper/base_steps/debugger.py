@@ -436,8 +436,8 @@ class DebuggerConverser(BackgroundProductsConverser):
         if code_and_output and self.app:
             try:
                 code_and_output_as_html = code_and_output.as_html()
-            except Exception:  # noqa
-                pass
+            except Exception as e:
+                print_and_log(f'Warning: could not render code_and_output as HTML: {e}', should_log=False)
             else:
                 self._app_send_prompt(PanelNames.PRODUCT, code_and_output_as_html, provided_as_html=True)
 

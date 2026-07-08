@@ -128,7 +128,7 @@ def evaluate_latex_num_command(latex_str, ref_prefix='', enforce_explanation: bo
                           {'exp': np.exp, 'log': np.log, 'sin': np.sin, 'cos': np.cos, 'tan': np.tan, 'pi': np.pi,
                            'e': np.e, 'sqrt': np.sqrt, 'log2': np.log2, 'log10': np.log10})
         except Exception as e:
-            raise LatexNumCommandFormulaEvalError(expression=match, exception=e)
+            raise LatexNumCommandFormulaEvalError(expression=match, exception=e) from e
         if isinstance(result, float):
             result = '{:.4g}'.format(result)
         else:
@@ -198,12 +198,15 @@ def save_latex_and_compile_to_pdf(latex_content: str, file_stem: str, output_dir
             f.write(latex_content)
         try:
             pdflatex_output = subprocess.run(pdflatex_params, **get_subprocess_kwargs())
-        except FileNotFoundError:
-            raise MissingInstallationError(package_name="pdflatex", instructions=PDFLATEX_INSTALLATION_INSTRUCTIONS)
+        except FileNotFoundError as e:
+            raise MissingInstallationError(
+                package_name="pdflatex",
+                instructions=PDFLATEX_INSTALLATION_INSTRUCTIONS
+            ) from e
         except subprocess.CalledProcessError as e:
             _move_latex_and_pdf_to_output_directory(file_stem, output_directory, latex_file_name)
             raise LatexCompilationError(latex_content=latex_content,
-                                        pdflatex_output=e.stdout.decode('utf-8', errors='replace'))
+                                        pdflatex_output=e.stdout.decode('utf-8', errors='replace')) from e
 
         pdflatex_output = pdflatex_output.stdout.decode('utf-8', errors='replace')
 
@@ -212,9 +215,9 @@ def save_latex_and_compile_to_pdf(latex_content: str, file_stem: str, output_dir
                 if should_compile_with_bib:
                     try:
                         subprocess.run(['bibtex', file_stem], **get_subprocess_kwargs(capture=False))
-                    except FileNotFoundError:
+                    except FileNotFoundError as e:
                         raise MissingInstallationError(package_name="bibtex",
-                                                       instructions=PDFLATEX_INSTALLATION_INSTRUCTIONS)
+                                                       instructions=PDFLATEX_INSTALLATION_INSTRUCTIONS) from e
                 subprocess.run(pdflatex_params, **get_subprocess_kwargs(capture=False))
                 subprocess.run(pdflatex_params, **get_subprocess_kwargs(capture=False))
             except subprocess.CalledProcessError:

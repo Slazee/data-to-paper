@@ -46,9 +46,10 @@ def deserialize_serializable_value(serialized: str) -> SerializableValue:
     Deserializes a serialized object.
     """
     # iterate over all subclasses AND their subclasses
+    last_error = None
     for cls in get_all_subclasses(SerializableValue):
         try:
             return cls.deserialize(serialized)
-        except ValueError:
-            pass
-    raise ValueError(f'Unknown serialized object: {serialized}')
+        except ValueError as e:
+            last_error = e
+    raise ValueError(f'Unknown serialized object: {serialized}') from last_error
