@@ -20,6 +20,9 @@ class APIKey:
         key = os.environ.get(key_name)
         return cls(key, key_name)
 
+    def __repr__(self) -> str:
+        return f"APIKey(key_name={self.key_name!r}, key='***REDACTED***')"
+
 
 @dataclass
 class BaseServerErrorException(TerminateException, metaclass=ABCMeta):
@@ -86,7 +89,7 @@ class InvalidAPIKeyError(BaseAPIKeyError):
     def __str__(self):
         return (
             f"The API key for `{self.server}` is invalid.\n"
-            f"Trying to connect to the server with the key:\n`{self.api_key.key}`\n"
+            f"Trying to connect with the `{self.api_key.key_name}` environment variable.\n"
             f"Connection failed with the following error:\n"
             f"---\n```error\n{self.response}\n```\n---\n"
             f"\n{self.instructions}"

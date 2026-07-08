@@ -1,3 +1,4 @@
+import ast
 import json
 from dataclasses import dataclass
 
@@ -112,9 +113,9 @@ class PythonValueReviewBackgroundProductsConverser(ReviewBackgroundProductsConve
             if self.json_mode:
                 return json.loads(response)
             else:
-                return eval(response)
+                return ast.literal_eval(response)
         except Exception as e:
-            func = 'json.loads()' if self.json_mode else 'eval()'
+            func = 'json.loads()' if self.json_mode else 'ast.literal_eval()'
             formatting_instructions = "{formatting_instructions_for_feedback}" + \
                 f"I need to be able to just cut and paste it and evaluate with `{func}`."
             if not self.json_mode:
