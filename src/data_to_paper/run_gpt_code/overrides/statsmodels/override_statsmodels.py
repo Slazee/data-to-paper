@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from data_to_paper.env import TRACK_P_VALUES
 from ...attr_replacers import SystematicMethodReplacerContext, SystematicFuncReplacerContext, AttrReplacer
-from ...run_issues import CodeProblem, RunIssue
+from ...run_issues import CodeProblem, RunIssue, raise_or_record_fit_result
 from ..pvalue import convert_to_p_value, PValue, TrackPValueCreationFuncs
 
 MULTITEST_FUNCS_AND_PVAL_INDEXES = [
@@ -124,18 +124,11 @@ class StatsmodelsFitPValueOverride(SystematicMethodReplacerContext, TrackPValueC
         def wrapped(obj, *args, **kwargs):
             result = original_func(obj, *args, **kwargs)
             if self._is_called_from_user_script():
-                if hasattr(obj, '_prior_fit_results') and obj._prior_fit_results is result:
-                    #  TODO: Can likely be removed.
-                    # This behavior happen on sklean.
-                    # But not on statsmodels. So, we don't need to handle this case.
-                    # See test_statsmodels_multiple_fit_calls_normal_has_no_bug
-                    raise RunIssue.from_current_tb(
-                        category='Statsmodels: good practices',
-                        issue=f"The `{original_func.__name__}` function was already called on this object. ",
-                        instructions=f"Multiple calls should be avoided as the same result instance is returned again.",
-                        code_problem=CodeProblem.RuntimeError,
-                    )
-                obj._prior_fit_results = result
+                raise_or_record_fit_result(
+                    obj, result, original_func.__name__,
+                    category='Statsmodels: good practices',
+                    code_problem=CodeProblem.RuntimeError,
+                )
 
             if TRACK_P_VALUES:
                 # Replace the pvalues attribute if it exists

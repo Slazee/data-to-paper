@@ -6,7 +6,7 @@ from typing import Iterable
 from data_to_paper.run_gpt_code.base_run_contexts import MultiRunContext
 from data_to_paper.run_gpt_code.attr_replacers import SystematicMethodReplacerContext, \
     PreventAssignmentToAttrs, AttrReplacer
-from data_to_paper.run_gpt_code.run_issues import CodeProblem, RunIssue
+from data_to_paper.run_gpt_code.run_issues import CodeProblem, RunIssue, raise_or_record_fit_result
 from data_to_paper.text import dedent_triple_quote_str
 
 from ..pvalue import convert_to_p_value, TrackPValueCreationFuncs
@@ -29,14 +29,11 @@ class SklearnFitOverride(SystematicMethodReplacerContext):
         def wrapped(obj, *args, **kwargs):
             result = original_func(obj, *args, **kwargs)
             if self._is_called_from_user_script():
-                if hasattr(obj, '_prior_fit_results') and obj._prior_fit_results is result:
-                    raise RunIssue.from_current_tb(
-                        category='Sklearn: good practices',
-                        issue=f"The `{original_func.__name__}` function was already called on this object. ",
-                        instructions=f"Multiple calls should be avoided as the same result instance is returned again.",
-                        code_problem=CodeProblem.RuntimeError,
-                    )
-                obj._prior_fit_results = result
+                raise_or_record_fit_result(
+                    obj, result, original_func.__name__,
+                    category='Sklearn: good practices',
+                    code_problem=CodeProblem.RuntimeError,
+                )
 
             return result
 
