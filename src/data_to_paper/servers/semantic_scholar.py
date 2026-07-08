@@ -195,7 +195,7 @@ class SemanticScholarPaperServerCaller(ParameterizedQueryServerCaller):
             )
             for attempt in range(3):
                 response = requests.get(
-                    PAPER_SEARCH_URL, headers=headers, params=params
+                    PAPER_SEARCH_URL, headers=headers, params=params, timeout=30
                 )
                 if response.status_code not in (504, 429):
                     break
@@ -321,7 +321,7 @@ class SemanticScholarEmbeddingServerCaller(ParameterizedQueryServerCaller):
             f'GETTING SEMANTIC SCHOLAR EMBEDDING FOR: "{paper["title"]}"',
             should_log=False,
         )
-        response = requests.post(EMBEDDING_URL, json=[paper])
+        response = requests.post(EMBEDDING_URL, json=[paper], timeout=30)
 
         if response.status_code != 200:
             raise ServerErrorException(server=cls.name, response=response)

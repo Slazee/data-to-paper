@@ -22,7 +22,7 @@ def test_semantic_scholar_server_caller_get_server_response_with_wrong_api_key()
         check_semantic_scholar_connection()
     except InvalidAPIKeyError as e:
         assert "invalid" in str(e)
-        assert "wrong_key" in str(e)
+        assert "wrong_key" not in str(e)
         print(e)
     finally:
         SEMANTIC_SCHOLAR_API_KEY.key = original_key
@@ -51,7 +51,7 @@ def test_openai_server_caller_get_server_response_with_wrong_api_key():
         check_llm_servers_connection()
     except InvalidAPIKeyError as e:
         assert "invalid" in str(e)
-        assert "wrong_key" in str(e)
+        assert "wrong_key" not in str(e)
         print(e)
     finally:
         SEMANTIC_SCHOLAR_API_KEY.key = original_key

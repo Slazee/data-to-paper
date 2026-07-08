@@ -1,3 +1,4 @@
+import ast
 import importlib
 import os
 import re
@@ -87,6 +88,84 @@ def is_string_plain_number(string: str) -> bool:
     return True
 
 
+SAFE_MATH_CONSTANTS = {
+    'pi': np.pi,
+    'e': np.e,
+}
+
+SAFE_MATH_FUNCTIONS = {
+    'exp': np.exp,
+    'log': np.log,
+    'sin': np.sin,
+    'cos': np.cos,
+    'tan': np.tan,
+    'sqrt': np.sqrt,
+    'log2': np.log2,
+    'log10': np.log10,
+}
+
+
+def _safe_eval_math_expression(expression: str):
+    """
+    Safely evaluate a mathematical expression containing only numbers, basic operators,
+    and a whitelist of mathematical functions and constants.
+    """
+    try:
+        tree = ast.parse(expression, mode='eval')
+    except SyntaxError as e:
+        raise ValueError(f'Invalid mathematical expression: {expression}') from e
+    return _eval_math_node(tree.body)
+
+
+def _eval_math_node(node):
+    if isinstance(node, ast.Expression):
+        return _eval_math_node(node.body)
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, (int, float, complex)):
+            return node.value
+        raise ValueError(f'Unsupported constant: {node.value!r}')
+    if isinstance(node, ast.BinOp):
+        left = _eval_math_node(node.left)
+        right = _eval_math_node(node.right)
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
+        if isinstance(node.op, ast.Div):
+            return left / right
+        if isinstance(node.op, ast.FloorDiv):
+            return left // right
+        if isinstance(node.op, ast.Mod):
+            return left % right
+        if isinstance(node.op, ast.Pow):
+            return left ** right
+        raise ValueError(f'Unsupported binary operator: {type(node.op).__name__}')
+    if isinstance(node, ast.UnaryOp):
+        operand = _eval_math_node(node.operand)
+        if isinstance(node.op, ast.UAdd):
+            return +operand
+        if isinstance(node.op, ast.USub):
+            return -operand
+        raise ValueError(f'Unsupported unary operator: {type(node.op).__name__}')
+    if isinstance(node, ast.Call):
+        if not isinstance(node.func, ast.Name):
+            raise ValueError(f'Unsupported function call: {node.func}')
+        func_name = node.func.id
+        if func_name not in SAFE_MATH_FUNCTIONS:
+            raise ValueError(f'Unsupported function: {func_name}')
+        if node.keywords:
+            raise ValueError(f'Function {func_name} does not accept keyword arguments')
+        args = [_eval_math_node(a) for a in node.args]
+        return SAFE_MATH_FUNCTIONS[func_name](*args)
+    if isinstance(node, ast.Name):
+        if node.id in SAFE_MATH_CONSTANTS:
+            return SAFE_MATH_CONSTANTS[node.id]
+        raise ValueError(f'Unsupported constant name: {node.id}')
+    raise ValueError(f'Unsupported expression: {type(node).__name__}')
+
+
 def evaluate_latex_num_command(latex_str, ref_prefix='', enforce_explanation: bool = True,
                                just_strip_explanation: bool = False,
                                ) -> Tuple[str, Dict[str, str]]:
@@ -124,9 +203,7 @@ def evaluate_latex_num_command(latex_str, ref_prefix='', enforce_explanation: bo
             latex_str = latex_str.replace(command + match + '}', replace_with)
             continue
         try:
-            result = eval(formula_without_hyperlinks,
-                          {'exp': np.exp, 'log': np.log, 'sin': np.sin, 'cos': np.cos, 'tan': np.tan, 'pi': np.pi,
-                           'e': np.e, 'sqrt': np.sqrt, 'log2': np.log2, 'log10': np.log10})
+            result = _safe_eval_math_expression(formula_without_hyperlinks)
         except Exception as e:
             raise LatexNumCommandFormulaEvalError(expression=match, exception=e)
         if isinstance(result, float):

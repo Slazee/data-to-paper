@@ -387,7 +387,7 @@ class CrossrefServerCaller(ParameterizedQueryServerCaller):
         }
         print_and_log_red(f'QUERYING Crossref FOR: "{query}"', should_log=False)
         for attempt in range(3):
-            response = requests.get(CROSSREF_URL, headers=HEADERS, params=params)
+            response = requests.get(CROSSREF_URL, headers=HEADERS, params=params, timeout=30)
             if response.status_code not in (504, 429):
                 break
             wait_time = 2**attempt  # Exponential backoff
